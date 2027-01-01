@@ -18,7 +18,7 @@ permissions:
 
 env:
   BUCKET_NAME: digvijay-terraform-state-12345
-  AWS_REGION: ap-south-1
+  AWS_REGION: us-east-1
 
 jobs:
   bootstrap:

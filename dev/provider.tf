@@ -12,7 +12,7 @@ terraform {
   backend "s3" {
     bucket       = "digvijay-terraform-state-12345"
     key          = "dev/terraform.tfstate"
-    region       = "ap-south-1"
+    region       = "us-east-1"
     encrypt      = true
     use_lockfile = true
   }
