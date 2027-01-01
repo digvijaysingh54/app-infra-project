@@ -1,4 +1,4 @@
-name: AWS OIDC Authentication2
+name: AWS OIDC Authentication
 
 on:
   push:
