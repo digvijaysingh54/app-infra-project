@@ -39,7 +39,8 @@ jobs:
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: arn:aws:iam::690509490296:role/GitHubActionsRole-Terraform-Role
-          aws-region: ap-south-1
+          aws-region: us-east-1
+          audience: sts.amazonaws.com
 
       - name: Verify AWS authentication
         run: aws sts get-caller-identity
