@@ -7,7 +7,7 @@ output "public_subnet_ids" {
 }
 
 output "eks_cluster_name" {
-  value = var.cluster_name
+  value = module.eks.cluster_name_output
 }
 
 output "eks_cluster_endpoint" {

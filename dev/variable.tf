@@ -30,7 +30,7 @@ variable "cidr_subnet" {
 }
 
 variable "availability_zones" {
-  description = "List of availability zones (unused internally, kept for compatibility)"
+  description = "AZs to spread subnets across; empty uses all available AZs in the region"
   type        = list(string)
   default     = []
 }
@@ -67,7 +67,7 @@ variable "sg_description" {
 }
 
 variable "ingress_cidr_blocks" {
-  description = "CIDR blocks allowed for ingress rules"
+  description = "CIDR blocks allowed to reach HTTP/HTTPS"
   type        = list(string)
   default     = ["0.0.0.0/0"]
 }
@@ -114,4 +114,38 @@ variable "min_capacity" {
   description = "Minimum number of worker nodes"
   type        = number
   default     = 1
+}
+
+variable "node_instance_types" {
+  description = "EC2 instance types for worker nodes"
+  type        = list(string)
+  default     = ["t3.medium"]
+}
+
+variable "ssh_key_name" {
+  description = "Existing EC2 key pair for node SSH access; null disables SSH"
+  type        = string
+  default     = null
+}
+
+variable "extra_ingress_rules" {
+  description = "Extra security group ingress rules (e.g. SSH/NodePorts) - scope CIDRs tightly"
+  type = list(object({
+    description = string
+    from_port   = number
+    to_port     = number
+    protocol    = string
+    cidr_blocks = list(string)
+  }))
+  default = []
+}
+
+## ---------------- Common ----------------
+variable "tags" {
+  description = "Tags applied to EKS resources"
+  type        = map(string)
+  default = {
+    Environment = "dev"
+    ManagedBy   = "Terraform"
+  }
 }
