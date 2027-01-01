@@ -31,7 +31,7 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: arn:aws:iam::959412640422:role/GitHubActions-Terraform-Role
+          role-to-assume: arn:aws:iam::690509490296:role/GitHubActions-Terraform-Role
           aws-region: ${{ env.AWS_REGION }}
           audience: sts.amazonaws.com
 
