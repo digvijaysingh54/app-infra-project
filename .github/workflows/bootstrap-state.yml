@@ -58,6 +58,15 @@ jobs:
         if: steps.check.outputs.exists == 'false'
         uses: hashicorp/setup-terraform@v3
 
+      # The S3 backend can't be used before the bucket exists, so the first run uses a
+      # throwaway local backend; remotetfmgmt/imports.tf later adopts the bucket into S3 state.
+      - name: Use local backend for bootstrap
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          printf 'terraform {\n  backend "local" {}\n}\n' > backend_override.tf
+          rm -f imports.tf
+        working-directory: ./remotetfmgmt
+
       - name: Terraform Init
         if: steps.check.outputs.exists == 'false'
         run: terraform init -input=false

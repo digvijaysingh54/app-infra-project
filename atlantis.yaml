@@ -1,0 +1,20 @@
+# Atlantis repo config. Server-side rules (apply requirements, automerge) live in the
+# atlantis-ec2 module. The atlantis/ stack is intentionally not listed: it is deployed
+# by the "Atlantis Server" GitHub Actions workflow so Atlantis never replaces itself.
+version: 3
+automerge: true
+parallel_plan: false
+parallel_apply: false
+
+projects:
+  - name: dev
+    dir: dev
+    autoplan:
+      enabled: true
+      when_modified: ["*.tf", "*.tfvars"]
+
+  - name: remotetfmgmt
+    dir: remotetfmgmt
+    autoplan:
+      enabled: true
+      when_modified: ["*.tf", "*.tfvars"]

@@ -1,5 +1,6 @@
 name: Terraform remotetfmgmt
 
+# Plan only - applies are done through Atlantis (comment `atlantis apply` on the PR).
 on:
   workflow_dispatch:
   push:
@@ -43,9 +44,4 @@ jobs:
 
       - name: Terraform Plan
         run: terraform plan
-        working-directory: ./remotetfmgmt
-
-      - name: Terraform Apply
-        if: github.ref == 'refs/heads/main'
-        run: terraform apply -auto-approve
         working-directory: ./remotetfmgmt
