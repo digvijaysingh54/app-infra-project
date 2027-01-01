@@ -1,0 +1,69 @@
+name: Bootstrap Terraform State Bucket
+
+# One-time creation of the S3 state bucket used by the dev backend.
+# Safe to re-run: it skips terraform when the bucket already exists, because
+# remotetfmgmt state is not persisted between runs.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'remotetfmgmt/**'
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  BUCKET_NAME: digvijay-terraform-state-12345
+  AWS_REGION: ap-south-1
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::959412640422:role/GitHubActions-Terraform-Role
+          aws-region: ${{ env.AWS_REGION }}
+          audience: sts.amazonaws.com
+
+      - name: Check if state bucket exists
+        id: check
+        shell: bash
+        run: |
+          set +e
+          out=$(aws s3api head-bucket --bucket "$BUCKET_NAME" 2>&1)
+          rc=$?
+          set -e
+          if [ $rc -eq 0 ]; then
+            echo "Bucket $BUCKET_NAME already exists - skipping creation."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          elif echo "$out" | grep -q "404"; then
+            echo "Bucket $BUCKET_NAME not found - will create it."
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Cannot access bucket $BUCKET_NAME (owned by another account or missing permissions): $out"
+            exit 1
+          fi
+
+      - name: Setup Terraform
+        if: steps.check.outputs.exists == 'false'
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform Init
+        if: steps.check.outputs.exists == 'false'
+        run: terraform init -input=false
+        working-directory: ./remotetfmgmt
+
+      - name: Terraform Apply
+        if: steps.check.outputs.exists == 'false'
+        run: terraform apply -auto-approve -input=false
+        working-directory: ./remotetfmgmt
